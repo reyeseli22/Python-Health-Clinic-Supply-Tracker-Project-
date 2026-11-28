@@ -245,15 +245,6 @@ def export_to_json(inventory, filepath="inventory.json"):
 
 
 
-
-
-
-    # TODO: implement. This one only prints, so it doesn't need to return
-    # anything.
-    pass
-
-
-# TODO: point this at the data file for the scenario you chose.
 inventory = {"PPE":{}, "Wound Care":{}, "Medication": {}, "Equipment":{}}
 lines = read_batch_file("/Users/Marcy_Student/Documents/Marcy/Python-Health-Clinic-Supply-Tracker-Project-/data/healthcare_transactions.txt")
 process_transactions(lines, inventory)
