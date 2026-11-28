@@ -25,9 +25,9 @@ class Healthcare_Supply:
     def is_low_stock(self):
         """Returns True if an item is below a particular category's limit"""
         if self.qty < LOW_STOCK_LIMITS.get(self.cat, DEFAULT_LIMIT):
-            return True, "Low Stock"
+            return True
         else: 
-            return False, "In Stock"
+            return False
 
     def add(self, amount):
         """increase a particular item's qty by amount given"""
@@ -204,7 +204,24 @@ def process_transactions(lines, inventory):
     return inventory
 
 
+def print_summary(inventory):
+    """Loops through inventory for items that are low stock
+    Prints all items by category 
+    Adds items low in stock to low_stock list """
+    low_stock = []
+    for category, items in inventory.items():
+        print(f"\n{category}")
+        for item in items.values():
+            print(f" {item.name}: {item.qty}")
+            if item.is_low_stock():
+                low_stock.append(item)
 
+    low_stock.sort(key=lambda item: item.qty) # sorts low stock list so lowest stock items are first 
+    print("\nLOW STOCK")
+    if not low_stock:
+        print(" NO ITEMS LOW STOCK")
+    for item in low_stock:
+        print(f" {item.name}({item.cat}): {item.qty}")
 
 
 def find_item(inventory, name):
@@ -217,22 +234,28 @@ def find_item(inventory, name):
 
 
 
-def export_to_json(items, filepath="inventory.json"):
-    """TODO: write your own docstring. json.dump can't write your objects
-    directly, so turn each one into a dict first."""
-    # TODO: implement
-    pass
+def export_to_json(inventory, filepath="inventory.json"):
+    """Writes every item in 'inventory' to a json file as a list of dicts"""
+    data = []
+    for items in inventory.values():
+        for item in items.values():
+            data.append({"name": item.name, "qty": item.qty, "category": item.cat})
+    with open(filepath, "w") as f:
+        json.dump(data, f, indent=2)
 
 
-def print_summary(items):
-    """TODO: write your own docstring."""
+
+
+
+
     # TODO: implement. This one only prints, so it doesn't need to return
     # anything.
     pass
 
 
 # TODO: point this at the data file for the scenario you chose.
+inventory = {"PPE":{}, "Wound Care":{}, "Medication": {}, "Equipment":{}}
 lines = read_batch_file("/Users/Marcy_Student/Documents/Marcy/Python-Health-Clinic-Supply-Tracker-Project-/data/healthcare_transactions.txt")
-items = process_transactions(lines, inventory)
-print_summary(items)
-export_to_json(items)
+process_transactions(lines, inventory)
+print_summary(inventory)
+export_to_json(inventory)
