@@ -1,17 +1,17 @@
 import json
 DATA = "/Users/Marcy_Student/Documents/Marcy/Python-Health-Clinic-Supply-Tracker-Project-/data/healthcare_transactions.txt"
 
-
-# print(len(lines)) << Checking line count 
-# Lines in data = 430
-LOW_STOCK_LIMITS = {"PPE":25, "Wound Care":20, "Medication":20, "Equipment": 15}
+LOW_STOCK_LIMITS = {"PPE":25,
+"Wound Care":20, 
+"Medication":20, 
+"Equipment": 15}
 DEFAULT_LIMIT = 15
 
 
 class Healthcare_Supply:
     """
     One supply item in the clinic's inventory
-    Tracks the item's name, current quantity and category
+    Tracks the item's name, category, and running quantity
     low_stock = when an items quantity dips to below the category's limit
     """
     
@@ -22,7 +22,7 @@ class Healthcare_Supply:
 
 
     def is_low_stock(self):
-        """Returns True if an item is below a particular category's limit"""
+        """Returns True if an item is below its category's limit"""
         if self.qty < LOW_STOCK_LIMITS.get(self.cat, DEFAULT_LIMIT):
             return True
         else: 
@@ -34,50 +34,29 @@ class Healthcare_Supply:
 
 
     def remove(self, amount):
-        """Decrease qty by amount given
-        Returns: True, reason on a valid Remove
-        Returns False, reason on invalid Remove
-        if amount is more than in stock, qty will remain unchanged"""
+        """Decrease an item's qty by amount given
+        Returns(True, Removed) on a valid Remove
+        if amount is more than in stock, qty will remain unchanged
+        Returns False, Removed more than in stock"""
         if amount > self.qty:
             return False, "removed more than in stock"
         self.qty -= amount
         return True, "Removed"
 
-
-med_gloves = Healthcare_Supply("Nitrile Exam Gloves (M)",48,"PPE")
-lrg_gloves = Healthcare_Supply("Nitrile Exam Gloves (L)",15,"PPE")
-ibuprofen_pills = Healthcare_Supply("Ibuprofen 200mg", 14, "Medication")
-# Two objects/instances
-
-# print("Before")
-# print("Medium Gloves: ", med_gloves.qty, med_gloves.is_low_stock())
-# print("Large Gloves: ", lrg_gloves.qty, lrg_gloves.is_low_stock())
-# print("Ibuprofen",ibuprofen_pills.qty, ibuprofen_pills.is_low_stock())
-# lrg_gloves.qty = 26
-# ibuprofen_pills.qty = 21
-#lrg_gloves.add(10)
-# print(lrg_gloves.remove(100))   # (False, 'removed `qmore than in stock')
-# print(lrg_gloves.remove(6))     # (True, 'Removed')
-# print()
-# print("After")
-# print("Medium Gloves: ", med_gloves.qty, med_gloves.is_low_stock())
-# print("Large Gloves: ", lrg_gloves.qty, lrg_gloves.is_low_stock())
-# print("Ibuprofen",ibuprofen_pills.qty, ibuprofen_pills.is_low_stock())
-# Testing methods
-
+def find_item(inventory, name):
+    """ Returns the item object with this name. None if not found 
+        Checks each category's dict, makes at most 1 lookup per category """
+    for category in inventory.values():
+        if name in category:
+            return category[name]
+    return None
 
 
 
 def read_batch_file(filepath):
-    """
-    Reads the file, and returns a list of lines
-    """
+    """Reads the file at filepath and returns lines as a list of strings, unchanged"""
     with open(filepath) as f:
         return f.read().splitlines()
-lines = read_batch_file(DATA)
-
-# print(len(lines))
-# Testing if read_batch_file reads data as expected 
 
 
 def validate_line(line):
@@ -88,13 +67,13 @@ def validate_line(line):
     - SEARCH: 2 fields (command, item)
 
     Returns (True, "Valid Input") for a valid line, or
-    (False, reason) why it was rejected.
+    (False, reason) for invalid line
     """
     parts = line.split(",")
     if not line.strip():
         return False, "Blank Line"
     if parts[0] != parts[0].strip().upper(): # catches non-capitalized commands and commands with spaces around them
-        print("Fixed lowercase command: ", repr(line)) 
+        print(f"  [FIXED] {line!r:<45} | command case fixed")
     
     command = parts[0].strip().upper() #  lowercase commands are capitalized
     #####ADD######
@@ -129,35 +108,26 @@ def validate_line(line):
         return False, "unknown command or wrong field count"
     return True, "Valid Input"
 
-# print(validate_line("ADD,Elastic Bandages,7,Wound Care,extra,fields")) #Edge-case 1 found by hand line 358: contains 6 fields
-# print(validate_line("SEARCH,")) # Edge-case 2 found by hand line 383 , Only Command in SEARCH all other fields blank
-# print(validate_line("ADD,Saline Solution 500mL,five,Medication")) # Edge-Case 3 found by hand line 147: "five" in qty instead of 5, would cause value error
-
-def find_item(inventory, name):
-    """ Returns the item with this name. None if not found """
-    for category in inventory.values():
-        if name in category:
-            return category[name]
-    return None
 
 
 
-inventory = {"PPE":{}, "Wound Care":{}, "Medication": {}, "Equipment":{}}
 def process_transactions(lines, inventory):
-    """Loops over each line
-    Applies each valid line to inventory with relevant command
-    Skips invalid lines and counts total skipped lines"""
+    """Applies each valid ADD, REMOVE, and SEARCH line to inventory
+        Skips invalid lines and counts total skipped lines
+        Prints a reason for each skipped line
+        Returns an updated inventory """
+    print("\n=== PROCESSING LOG ===")
     skipped = 0
     for line in lines:
         is_valid, reason = validate_line(line)
         if not is_valid:
             skipped += 1
-            print(f"SKIPPED: {line!r} | {reason}")
+            print(f"  [SKIPPED]  {line!r:<45} | {reason}")
             continue
 
         parts = line.split(",")
         if parts[1] != parts[1].strip() or (len(parts) == 4 and parts[3] != parts[3].strip()):
-            print(f"WHITESPACE REMOVED {line!r}") # catches lines with whitespace and fixes them as to not mess up counts quietly
+            print(f"  [FIXED]  {line!r:<45} | whitespace removed") # catches lines with whitespace and fixes them as to not mess up counts quietly
         command = parts[0].strip().upper()
         name = parts[1].strip()
         ## every valid command has atleast a command and name split by ","###
@@ -166,7 +136,7 @@ def process_transactions(lines, inventory):
             cat = parts[3].strip()
             if cat not in inventory: 
                 skipped +=1 
-                print(f"SKIPPED: {line!r} | UNKNOWN CATEGORY")
+                print(f" [SKIPPED] {line!r:<45} | UNKNOWN CATEGORY")
                 continue
             if name in inventory[cat]:
                 inventory[cat][name].add(qty)
@@ -177,40 +147,42 @@ def process_transactions(lines, inventory):
             item = find_item(inventory, name)
             if item is None:
                 skipped += 1
-                print(f"SKIPPED: {line!r} | ITEM NOT FOUND")
+                print(f"  [SKIPPED]: {line!r:<45} | ITEM NOT FOUND")
                 continue
             ok, reason = item.remove(qty)
             if not ok:
                 skipped += 1 
-                print(f"SKIPPED: {line!r} | {reason}")
+                print(f"  [SKIPPED]: {line!r:<45} | {reason}")
         elif command == "SEARCH":
             item = find_item(inventory, name)
             if item is None:
-                print(f"ITEM NOT FOUND : {name}")
+                print(f" [MISSING] : {name}")
             else: 
-                print(f"ITEM FOUND: {item.name} | {item.cat} | {item.qty}")
-    print("TOTAL LINES: ", len(lines), "| SKIPPED: ", skipped)
+                print(f" [FOUND]  {item.name:<28} | {item.cat:<11} | QTY {item.qty}")
+    print(f"\nProcessed {len(lines)} lines | skipped: {skipped}")
     return inventory
 
 
 def print_summary(inventory):
-    """Loops through inventory for items that are low stock
-    Prints all items by category 
-    Adds items low in stock to low_stock list """
+    """Prints all items by category 
+        Then a separate low_stock list, lowest first
+        Returns Nothing """
     low_stock = []
+    print("\n=== INVENTORY BY CATEGORY ===")
     for category, items in inventory.items():
         print(f"\n{category}")
         for item in items.values():
-            print(f" {item.name}: {item.qty}")
+            print(f" {item.name:<28}: {item.qty:>5}")
             if item.is_low_stock():
                 low_stock.append(item)
 
     low_stock.sort(key=lambda item: item.qty) # sorts low stock list so lowest stock items are first 
-    print("\nLOW STOCK")
+    print("\n=== LOW STOCK (lowest first) ===")
     if not low_stock:
         print(" NO ITEMS LOW STOCK")
     for item in low_stock:
-        print(f" {item.name}({item.cat}): {item.qty}")
+        limit = LOW_STOCK_LIMITS.get(item.cat, DEFAULT_LIMIT)
+        print(f"  {item.name:<28}{item.qty:>5}  (limit {limit}, {item.cat})")
 
 
 
@@ -230,7 +202,7 @@ def export_to_json(inventory, filepath="inventory.json"):
 
 
 inventory = {"PPE":{}, "Wound Care":{}, "Medication": {}, "Equipment":{}}
-lines = read_batch_file("/Users/Marcy_Student/Documents/Marcy/Python-Health-Clinic-Supply-Tracker-Project-/data/healthcare_transactions.txt")
+lines = read_batch_file(DATA)
 process_transactions(lines, inventory)
 print_summary(inventory)
 export_to_json(inventory)
