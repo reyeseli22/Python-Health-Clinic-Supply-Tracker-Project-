@@ -1,5 +1,4 @@
 import json
-from wsgiref import validate
 DATA = "/Users/Marcy_Student/Documents/Marcy/Python-Health-Clinic-Supply-Tracker-Project-/data/healthcare_transactions.txt"
 
 
@@ -13,7 +12,7 @@ class Healthcare_Supply:
     """
     One supply item in the clinic's inventory
     Tracks the item's name, current quantity and category
-    low_stock = when an items quantity dips to less than 15
+    low_stock = when an items quantity dips to below the category's limit
     """
     
     def __init__(self, name, qty, cat):
@@ -36,8 +35,8 @@ class Healthcare_Supply:
 
     def remove(self, amount):
         """Decrease qty by amount given
-        Returns: True, reason on a valid add
-        Returns False, reason on invalid add
+        Returns: True, reason on a valid Remove
+        Returns False, reason on invalid Remove
         if amount is more than in stock, qty will remain unchanged"""
         if amount > self.qty:
             return False, "removed more than in stock"
@@ -64,23 +63,9 @@ ibuprofen_pills = Healthcare_Supply("Ibuprofen 200mg", 14, "Medication")
 # print("Medium Gloves: ", med_gloves.qty, med_gloves.is_low_stock())
 # print("Large Gloves: ", lrg_gloves.qty, lrg_gloves.is_low_stock())
 # print("Ibuprofen",ibuprofen_pills.qty, ibuprofen_pills.is_low_stock())
-# print()
-# print("after add")
-# lrg_gloves.add(10)
-# print(lrg_gloves.qty)            
-# print(lrg_gloves.remove(100))    
-# print(lrg_gloves.qty)             
-# print(lrg_gloves.remove(6))       
-# print(lrg_gloves.qty)             
 # Testing methods
 
 
-
-
-    # def almost_low_stock(self):
-    #     """Validates if an item is near the low stock limit"""
-    #     if self.qty < 20:
-    #         return True
 
 
 def read_batch_file(filepath):
@@ -111,7 +96,7 @@ def validate_line(line):
     if parts[0] != parts[0].strip().upper(): # catches non-capitalized commands and commands with spaces around them
         print("Fixed lowercase command: ", repr(line)) 
     
-    command = parts[0].upper() #  lowercase commands are capitalized
+    command = parts[0].strip().upper() #  lowercase commands are capitalized
     #####ADD######
     if command == "ADD" and len(parts) == 4:
         try:
@@ -148,10 +133,14 @@ def validate_line(line):
 # print(validate_line("SEARCH,")) # Edge-case 2 found by hand line 383 , Only Command in SEARCH all other fields blank
 # print(validate_line("ADD,Saline Solution 500mL,five,Medication")) # Edge-Case 3 found by hand line 147: "five" in qty instead of 5, would cause value error
 
-# for number, line in enumerate(line, start=1):
-#     is_valid, reason = validate_line(line)
-#     if not is_valid:
-#         print(number, repr(line), reason).  <<< Test Scan Loop: lists every rejected line and its line number 
+def find_item(inventory, name):
+    """ Returns the item with this name. None if not found """
+    for category in inventory.values():
+        if name in category:
+            return category[name]
+    return None
+
+
 
 inventory = {"PPE":{}, "Wound Care":{}, "Medication": {}, "Equipment":{}}
 def process_transactions(lines, inventory):
@@ -224,12 +213,7 @@ def print_summary(inventory):
         print(f" {item.name}({item.cat}): {item.qty}")
 
 
-def find_item(inventory, name):
-    """ Returns the item with this name. None if not found """
-    for category in inventory.values():
-        if name in category:
-            return category[name]
-    return None
+
 
 
 
