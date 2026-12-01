@@ -3,7 +3,7 @@ DATA = "/Users/Marcy_Student/Documents/Marcy/Python-Health-Clinic-Supply-Tracker
 
 LOW_STOCK_LIMITS = {"PPE":25,
 "Wound Care":20, 
-"Medication":20, 
+"Medication":30, 
 "Equipment": 15}
 DEFAULT_LIMIT = 15
 
@@ -107,7 +107,6 @@ def validate_line(line):
     else:
         return False, "unknown command or wrong field count"
     return True, "Valid Input"
-
 
 
 

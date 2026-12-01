@@ -68,6 +68,10 @@ SKIPPED: 'REMOVE,Another Fake Item,1' | Item Not Found
 SKIPPED: 'REMOVE,Nonexistent Item Nobody Ever Added,3' | Item Not Found
 SKIPPED: 'REMOVE,Alcohol Prep Pads,9999' | Removed More than in stock
 WHITESPACE REMOVED 'ADD,  Hand Sanitizer 8oz  ,7,PPE' padded whitespace
+# print(validate_line("ADD,Elastic Bandages,7,Wound Care,extra,fields")) #Edge-case 1 found by hand line 358: contains 6 fields
+# print(validate_line("SEARCH,")) # Edge-case 2 found by hand line 383 , Only Command in SEARCH all other fields blank
+# print(validate_line("ADD,Saline Solution 500mL,five,Medication")) # Edge-Case 3 found by hand line 147: "five" in qty instead of 5, would cause value error
+
 ## Plan 
 1. Read the file into a list of lines
 2. Validate each line 
