@@ -1,5 +1,5 @@
 import json
-DATA = "/Users/Marcy_Student/Documents/Marcy/Python-Health-Clinic-Supply-Tracker-Project-/data/healthcare_transactions.txt"
+DATA = "data/healthcare_transactions.txt"
 
 LOW_STOCK_LIMITS = {"PPE":25,
 "Wound Care":20, 
