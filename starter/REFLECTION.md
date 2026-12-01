@@ -1,62 +1,294 @@
-# Written Reflection
+#  Reflections
 
-> **Instructions (delete before your final push):** this file has six
-> required sections. Fill each one in based on what you actually built,
-> not a generic textbook answer. Every block like this one, starting with
-> **Instructions (delete before your final push)**, is guidance from us.
-> **Delete each one, and every `_TODO_`, once you've written your
-> answer.** Keep the `##` headings and your own writing.
 
-## Assumptions (Question, Assumption, Risk)
 
-> **Instructions (delete before your final push):** list at least 2
-> things your stakeholder didn't say that your code still had to decide,
-> such as what counts as "low stock." For each one, fill in:
-> **Question:** what wasn't specified? **Assumption:** what did you
-> decide? **Risk:** what goes wrong if the assumption is wrong, and how
-> would you check it?
+### Assumptions 
 
-1. Assumption 1
-   - **Question:** _TODO_
-   - **Assumption:** _TODO_
-   - **Risk:** _TODO_
-2. Assumption 2
-   - **Question:** _TODO_
-   - **Assumption:** _TODO_
-   - **Risk:** _TODO_
+### 1. Supply Consumption
 
-## The 3+ edge cases you found and handled
+- **Question:** What does supply consumption look like on an average
+  day, a busy day, and a slow day?
+- **Assumption:** We are working with a large health clinic and need
+  to treat the inventory accordingly. We need to understand consumption
+  rates across items and categories.
+- **Risk:** Underestimating consumption can result in shortages.
+  Overestimating consumption can lead to excess stock, unnecessary
+  spending, and limited storage space. We would need historical data
+  with timestamps to accurately measure daily consumption.
 
-> **Instructions (delete before your final push):** for each one, give
-> the exact line from your data file, what was wrong with it, and what
-> your code does about it. Say whether it skips the line or fixes it. See
-> `data/SOURCE.md` for the full list of edge-case types. You need at
-> least 3 different types.
+### 2. Low Stock
 
-1. _TODO_
-2. _TODO_
-3. _TODO_
+- **Question:** What quantity constitutes low stock?
+- **Assumption:** Not all supplies should have the same low stock limit.
+  We need to account for the importance, availability, consumption
+  rate, and storage requirements of each category.
+
+  | Category   | Low Stock Limit |
+  |------------|-----------------|
+  | PPE        | 25              |
+  | Wound Care | 20              |
+  | Medication | 30              |
+  | Equipment  | 15              |
+
+  An item is considered low stock when its quantity falls below
+  its category's limit. The default limit is 15.
+
+- **Risk:** These limits may not accurately reflect the clinic's
+  needs. I would confirm them with Priya's team and compare them
+  against historical consumption rates.
+
+### 3. Inventory Management
+
+- **Question:** How much stock can we maintain to meet demand
+  without taking up unnecessary space?
+- **Assumption:** Different supplies require different inventory
+  management strategies.
+
+  - **Just-in-Time (JIT):** Supplies that are frequently used,
+    easily ordered, and delivered relatively quickly. We should
+    still maintain a minimum amount of safety stock.
+
+  - **Just-in-Case (JIC):** Essential medications, emergency
+    supplies, and supplies with longer delivery times. We should
+    maintain additional stock in case of emergencies or delays.
+
+- **Risk:** JIT can result in shortages if deliveries are delayed.
+  JIC can result in excess stock, expired supplies, and limited
+  storage space. We would need to confirm delivery times, storage
+  capacity, and consumption rates with Priya's team.
+
+This research helped inform my category-specific low stock limits.
+The program does not currently automate replenishment.
+
+### 4. Transaction Structure
+
+- **Question:** What fields are required for each transaction?
+- **Assumption:** Each row represents one transaction.
+
+  | Command | Required Fields              |
+  |---------|------------------------------|
+  | ADD     | command, item, qty, category |
+  | REMOVE  | command, item, qty           |
+  | SEARCH  | command, item                |
+
+  - ADD increases the running total.
+  - REMOVE decreases the running total.
+  - SEARCH looks up an item without changing its quantity.
+  - Quantities must be non-negative integers.
+
+- **Risk:** Missing fields can cause an indexing error
+  (`IndexError`). Invalid quantities can cause a conversion error
+  (`ValueError`). I use `validate_line()` to check each transaction
+  before processing it.
+
+### 5. Intended Audience
+
+- **Question:** Who will be accessing this data, and how should
+  it be presented?
+- **Assumption:** Priya's team will be accessing this data.
+  They are not programmers, so the output should be easy to read
+  and understand.
+- **Risk:** Unorganized or unclear output may make it difficult
+  to identify shortages and understand transaction results.
+
+My program provides:
+
+- Inventory organized by category
+- Processing logs showing skipped and fixed transactions
+- Search results
+- Low stock report, sorted by lowest quantity
+- JSON export for future use
+
+
+## Edge-Cases found and handled
+
+### 1. Blank Lines — Lines 25 and 95
+
+**Input:** `''`
+
+- **Problem:** No transaction data (Missing Data).
+- **Handled:** Used `line.strip()` to check for empty lines.
+- **Result:** SKIPPED — Blank Line.
+
+### 2. Missing Quantity — Line 141
+
+**Input:** `ADD,Gauze Pads 4x4,,Wound Care`
+
+- **Problem:** Quantity is missing and cannot be cast to an
+  integer (`ValueError`).
+- **Handled:** Used `try/except` to catch the exception.
+- **Result:** SKIPPED — qty is not a number.
+
+### 3. Invalid Quantity — Lines 147 and 155
+
+**Input:**
+
+- `ADD,Saline Solution 500mL,five,Medication`
+- `ADD,Medical Tape,N/A,Wound Care`
+
+- **Problem:** Quantity contains a string that cannot be cast
+  to an integer (`ValueError`).
+- **Handled:** Used `try/except` to catch the exception.
+- **Result:** SKIPPED — qty is not a number.
+
+### 4. Lowercase Command - Line 283
+
+**Input:** `add,Surgical Face Masks,5,PPE`
+
+- **Problem:** Command is lowercase (Formatting Error).
+- **Handled:** Used `.strip().upper()` to standardize the command.
+- **Result:** FIXED — command case fixed.
+
+### 5. Unknown Command — Line 328
+
+**Input:** `ADDD,Blood Pressure Cuffs,5,Equipment`
+
+- **Problem:** ADDD is not a supported command (Validation Error).
+- **Handled:** Checked the command against ADD, REMOVE, and SEARCH.
+- **Result:** SKIPPED — unknown command or wrong field count.
+
+### 6. Incorrect Field Count — Lines 358 and 374
+
+**Input:**
+
+- `ADD,Elastic Bandages,7,Wound Care,extra,fields`
+- `REMOVE,Acetaminophen 500mg`
+
+- **Problem:** Incorrect number of fields (Validation Error).
+  Accessing a missing field could cause an `IndexError`.
+- **Handled:** Used `len(parts)` to check the required field count
+  for each command.
+- **Result:** SKIPPED — unknown command or wrong field count.
+
+### 7. Missing Item Name — Line 383
+
+**Input:** `SEARCH,`
+
+- **Problem:** Item name is blank (Missing Data).
+- **Handled:** Used `.strip()` to check if the item name was empty.
+- **Result:** SKIPPED — item name is blank.
+
+### 8. Removing an Item That Does Not Exist - Lines 262 and 221
+
+**Input:**
+
+- `REMOVE,Another Fake Item,1`
+- `REMOVE,Nonexistent Item Nobody Ever Added,3`
+
+- **Problem:** Item does not exist in inventory (Lookup Failure).
+- **Handled:** Used `find_item()` to search for the item.
+  If it returns `None`, the transaction is skipped.
+- **Result:** SKIPPED — ITEM NOT FOUND.
+
+### 9. Removing More Than Current Stock - Line 264
+
+**Input:** `REMOVE,Alcohol Prep Pads,9999`
+
+- **Problem:** Removing more than what is available would result
+  in negative inventory (Business Logic Error).
+- **Handled:** The `remove()` method checks if the amount is
+  greater than `self.qty` before updating the stock.
+- **Result:** SKIPPED — removed more than in stock.
+
+### 10. Padded Whitespace - Line 348
+
+**Input:** `ADD,  Hand Sanitizer 8oz  ,7,PPE`
+
+- **Problem:** Extra whitespace could cause the same item to be
+  stored as two separate objects (Data Consistency Error).
+- **Handled:** Used `.strip()` to remove unnecessary whitespace.
+- **Result:** FIXED — whitespace removed.
+
+### Additional Reflection
+
+A SEARCH for something that isn't there isn't a bad line.
+It's a valid question with the answer "not found."
+
+A REMOVE for a missing item is different because it couldn't
+perform its intended task.
+
+An unsuccessful REMOVE increases the skipped count, while
+a missing SEARCH result does not.
+
 
 ## Function scope
 
-> **Instructions (delete before your final push):** in your own words,
-> why doesn't a variable created inside one of your functions change a
-> variable with the same name somewhere else in the script? What would
-> break if every variable were visible everywhere?
+A variable created inside a function belongs to that function's
+local scope.
 
-_TODO_
+For example, `validate_line()` and `process_transactions()`
+both contain a variable named `command`. Changing one does
+not change the other because they belong to different scopes.
+
+The `quantity` variable in `validate_line()` is used to validate
+the input, while `self.qty` stores the item's actual stock count.
+The `add()` and `remove()` methods intentionally update `self.qty`.
+
+If every variable were visible everywhere, functions could
+unintentionally overwrite each other's values, resulting in
+inaccurate counts and unexpected behavior (Logic Errors).
+
+Function scope allows each function to perform its own task
+without unintentionally interfering with another.
+
 
 ## Search complexity: linear scan vs. dict lookup
 
-> **Instructions (delete before your final push):** which data structure
-> holds your items (a list, a dict keyed by name, or something else)? How
-> does `find_item` look an item up by name? Label your `find_item`'s time
-> complexity: O(n) for a linear scan, or O(1) on average for a dict
-> lookup. Then explain, using your own code, what happens to
-> `find_item`'s runtime if the inventory grows from about 25 items to
-> 10,000.
+I chose a nested dictionary because we need to organize supplies
+by category and frequently look up items by name.
 
-_TODO_
+```python
+inventory = {
+    "PPE": {},
+    "Wound Care": {},
+    "Medication": {},
+    "Equipment": {}
+}
+```
+
+- Outer dictionary key = category
+- Inner dictionary key = item name
+- Inner dictionary value = Healthcare_Supply object
+
+My `find_item()` function loops through each category and checks
+if the item name exists within that dictionary.
+
+```python
+def find_item(inventory, name):
+    for category in inventory.values():
+        if name in category:
+            return category[name]
+    return None
+```
+
+### Time Complexity
+
+- **Linear Scan — O(n):** Checks each item until a match is found.
+- **Dictionary Lookup — O(1) on average:** Looks up an item by its key.
+- **My Implementation — O(c) on average:** Checks each category,
+  where c represents the number of categories.
+
+Because my program has four fixed categories, the time complexity
+is O(1) on average relative to the number of inventory items.
+
+| Inventory Size | Linear Scan         | My Implementation  |
+|----------------|---------------------|--------------------|
+| 25 items       | Up to 25 checks     | Up to 4 categories |
+| 10,000 items   | Up to 10,000 checks | Up to 4 categories |
+
+If the inventory grows from 25 to 10,000 items, a linear scan
+would require more checks. My implementation would still only
+need to check a maximum of four categories, assuming the
+number of categories remains the same.
+
+   
+
+
+
+
+>
+
+
 
 ## AI-assisted edge-case discovery
 
@@ -68,7 +300,16 @@ _TODO_
 > suggestions before trusting them? Name a specific check, not "I'd be
 > careful."
 
-_TODO_
+- AI Prompt: Review my Python health clinic supply tracker and identify
+edge cases I may have overlooked. Ill paste my current code and output below. Focus on finding edge cases I didn't handle within my validate_line function. Provide example
+inputs and expected outputs.
+
+- Verification: I would manually calculate the expected stock count, run each
+suggested transaction through my program, and compare the
+actual results with my expected results. I would also check
+that skipped transactions do not change the inventory.
+
+
 
 ## One real AI prompt, checked
 
@@ -90,10 +331,12 @@ _TODO_
 > sent", and run the same check on your own code instead.
 
 ```text
-(paste your prompt here)
+> I want you to take a look at my code and revise this so that
+> it is more legible and easy to read for anyone even a 11th grader. 
+The file is a .md so i need you to make sure it is formatted correctly
 ```
 
-- **Technique:** _TODO_
-- **What came back:** _TODO_
-- **How I checked it:** _TODO_
-- **What the check showed:** _TODO_
+- **Technique:** TCEO(Task, Context, Evidence, Output)
+- **What came back:" A legible formatted reflections based solely on my input 
+- **How I checked it:**Read through line by line to make sure it lines up with my findings and intended point.
+- **What the check showed:** The check showed everything was correct and in working order, the text supported my actual thoughts and findings
