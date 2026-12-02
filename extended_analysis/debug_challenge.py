@@ -12,15 +12,16 @@ class Student:
     def __init__(self, name, grades):
         self.name = name
         self.grades = grades
+        
 
     def average(self):
-        return self.total / len(self.grades)
+        return sum(self.grades) / len(self.grades)
 
 
 def find_top_student(students):
     """Return the student with the highest average grade."""
     top = students[0]
-    for i in range(len(students) - 1):
+    for i in range(len(students)):
         if students[i].average() > top.average():
             top = students[i]
     return top
@@ -32,7 +33,7 @@ def get_passing_students(students, passing_grade=70):
     for student in students:
         avg = student.average()
         if avg >= passing_grade:
-            passing = student
+            passing.append(student)
     return passing
 
 
