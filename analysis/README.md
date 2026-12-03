@@ -133,7 +133,7 @@ No external libraries are required.
 From the project root directory:
 
 ```bash
-python3 <script_path>
+python3 <analysis/inventory.py>
 ```
 
 The program prints the processing log, inventory summary,
@@ -154,7 +154,7 @@ It also generates an `inventory.json` file.
   and supplier lead times to establish more accurate low stock
   thresholds and identify which supplies run low most often.
 
-See [Full Written Reflection](/Users/Marcy_Student/Documents/Marcy/Python-Health-Clinic-Supply-Tracker-Project-/analysis/REFLECTION.md) for more
+See [Full Written Reflection](REFLECTION.md) for more
 information on my assumptions, edge cases, and technical decisions.
 ## How to Run
 
