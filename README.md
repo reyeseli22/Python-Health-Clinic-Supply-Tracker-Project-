@@ -154,7 +154,7 @@ It also generates an `inventory.json` file.
   and supplier lead times to establish more accurate low stock
   thresholds and identify which supplies run low most often.
 
-See [Full Written Reflection](REFLECTION.md) for more
+See [Full Written Reflection](analysis/REFLECTION.md) for more
 information on my assumptions, edge cases, and technical decisions.
 ## How to Run
 
