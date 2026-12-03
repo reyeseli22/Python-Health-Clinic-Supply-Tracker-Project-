@@ -342,6 +342,27 @@ The file is a .md so i need you to make sure it is formatted correctly
 - **What the check showed:** The check showed everything was correct and in working order, the text supported my actual thoughts and findings
 
 ## Above and Beyond ##
-**PANDAS** 
+**PANDAS:
 Pandas reported the total quantity added per category, this reflects the ADD transactions before any REMOVE commands were applied, so its totals were higher than my stock final stock counts. Pandas was able to produce these totals as well as a 5 number summary with just a few lines. Whereas I wrote dictionaries and loops myself to return the same information. When I totaled my own valid ADD lines for comparison, Equipment (862) and Medication (253) matched pandas exactly, but PPE differed by 5 (636 vs. 631) and Wound Care by 7 (819 vs. 826). The gaps appear to trace to two lines: a lowercase add command that my code corrected and counted, and a six-field ADD line that my code rejected but pandas seems to have counted. In other words, the two tools made different decisions about the same messy lines, and only my code told me about them. My script validated every line so that bad data could not crash it, produce untrustworthy numbers, or quietly change a count, and it reported 23 lines it could not use as written. Pandas gave no such report. It turned the bad quantities into empty values and carried on."
 **DEBUG CHALLENGE**
+## Above & Beyond: Debug Challenge
+
+**Bug 1: line 17, in `Student.average`**
+`return self.total / len(self.grades)` reads `self.total`, but `Student.__init__`
+only stores `name` and `grades`, so no `total` attribute exists. Running the
+script crashed with an `AttributeError`. I fixed it by computing the total
+from the grades list: `return sum(self.grades) / len(self.grades)`.
+
+**Bug 2: line 23, in `find_top_student`**
+`for i in range(len(students) - 1):` stops one index early, so the last student
+in the list is never compared. This is an off-by-one error, and it does not
+crash. It silently returns a wrong answer: Priya (average about 94.7) is last in
+the list, so she was skipped and Amina (86) was reported as the top student.
+I fixed it with `range(len(students))`, and the output is now "Top student: Priya".
+
+**Bug 3: line 35, in `get_passing_students`**
+`passing = student` replaces the list with a single `Student` object on every
+passing iteration, instead of adding to it. The function was supposed to return
+a list but returned one student, and any earlier matches were overwritten and
+lost. I fixed it with `passing.append(student)`, so the function now returns a
+list with both Amina and Priya. Devon (average 69) is correctly left out.
