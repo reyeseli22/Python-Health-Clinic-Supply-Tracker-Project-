@@ -161,4 +161,4 @@ information on my assumptions, edge cases, and technical decisions.
 Requirements: Python 3. No external packages required.
 
 From the repository’s root directory, run:
-python3 analysis/inventory.pyThe program prints transaction errors, the inventory summary, and low-stock alerts. It also generates inventory.json with the final inventory data and priority information.
+python3 analysis/inventory.py . The program prints transaction errors, the inventory summary, and low-stock alerts. It also generates inventory.json with the final inventory data and priority information.
