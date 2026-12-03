@@ -11,7 +11,10 @@ write 1-2 sentences
 comparing this to your own inventory summary: does it agree? What did
 pandas get "for free" that you had to write a loop for yourself?
 """
+
+from gettext import install
 import glob
+
 
 import pandas as pd
 

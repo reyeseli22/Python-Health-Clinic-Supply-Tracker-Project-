@@ -201,7 +201,6 @@ def export_to_json(inventory, filepath="inventory.json"):
 
 
 inventory = {"PPE":{}, "Wound Care":{}, "Medication": {}, "Equipment":{}}
-lines = read_batch_file(DATA)
 process_transactions(lines, inventory)
 print_summary(inventory)
 export_to_json(inventory)

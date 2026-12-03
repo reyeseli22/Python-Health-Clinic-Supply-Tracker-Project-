@@ -340,3 +340,8 @@ The file is a .md so i need you to make sure it is formatted correctly
 - **What came back:" A legible formatted reflections based solely on my input 
 - **How I checked it:**Read through line by line to make sure it lines up with my findings and intended point.
 - **What the check showed:** The check showed everything was correct and in working order, the text supported my actual thoughts and findings
+
+## Above and Beyond ##
+**PANDAS** 
+Pandas reported the total quantity added per category, this reflects the ADD transactions before any REMOVE commands were applied, so its totals were higher than my stock final stock counts. Pandas was able to produce these totals as well as a 5 number summary with just a few lines. Whereas I wrote dictionaries and loops myself to return the same information. When I totaled my own valid ADD lines for comparison, Equipment (862) and Medication (253) matched pandas exactly, but PPE differed by 5 (636 vs. 631) and Wound Care by 7 (819 vs. 826). The gaps appear to trace to two lines: a lowercase add command that my code corrected and counted, and a six-field ADD line that my code rejected but pandas seems to have counted. In other words, the two tools made different decisions about the same messy lines, and only my code told me about them. My script validated every line so that bad data could not crash it, produce untrustworthy numbers, or quietly change a count, and it reported 23 lines it could not use as written. Pandas gave no such report. It turned the bad quantities into empty values and carried on."
+**DEBUG CHALLENGE**
