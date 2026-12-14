@@ -1,6 +1,7 @@
 import json
 DATA = "data/healthcare_transactions.txt"
 
+
 LOW_STOCK_LIMITS = {"PPE":25,
 "Wound Care":20, 
 "Medication":30, 
@@ -201,6 +202,7 @@ def export_to_json(inventory, filepath="inventory.json"):
 
 
 inventory = {"PPE":{}, "Wound Care":{}, "Medication": {}, "Equipment":{}}
+lines = read_batch_file(DATA)
 process_transactions(lines, inventory)
 print_summary(inventory)
 export_to_json(inventory)
